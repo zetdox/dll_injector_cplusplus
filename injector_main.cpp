@@ -43,15 +43,15 @@ public:
 	}
 	
 	static bool Inject(DWORD pid, const std::wstring& dllPath) {
-		HANDLE hProcess = OpenProcess(PROCESS_ALL_ACCESS, FALSE, pid); // Открываем процесс
-		LPVOID mem = VirtualAllocEx(hProcess, NULL, dllPath.size() * sizeof(wchar_t), MEM_COMMIT, PAGE_READWRITE); // Выделяем память под процесс
+		HANDLE hProcess = OpenProcess(PROCESS_ALL_ACCESS, FALSE, pid);
+		LPVOID mem = VirtualAllocEx(hProcess, NULL, dllPath.size() * sizeof(wchar_t), MEM_COMMIT, PAGE_READWRITE);
 		
-		WriteProcessMemory(hProcess, mem, dllPath.c_str(), dllPath.size() * sizeof(wchar_t), NULL); // Записываем путь DLL в память процессора
-		HANDLE hThread = CreateRemoteThread(hProcess, NULL, 0, (LPTHREAD_START_ROUTINE)LoadLibraryW, mem, 0, NULL); // Создаем поток для загрузки DLL
+		WriteProcessMemory(hProcess, mem, dllPath.c_str(), dllPath.size() * sizeof(wchar_t), NULL);
+		HANDLE hThread = CreateRemoteThread(hProcess, NULL, 0, (LPTHREAD_START_ROUTINE)LoadLibraryW, mem, 0, NULL);
 
-		WaitForSingleObject(hThread, INFINITE); // Ждем завершения
-		CloseHandle(hThread); // Закрываем поток
-		CloseHandle(hProcess); // Закрываем процесс
+		WaitForSingleObject(hThread, INFINITE);
+		CloseHandle(hThread);
+		CloseHandle(hProcess);
 
 		return true;
 	}
